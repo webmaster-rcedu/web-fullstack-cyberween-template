@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <title>🎃 Halloween Costume Gallery</title>
+  <style>
+    body { font-family: Arial; max-width: 800px; margin: 30px auto; text-align: center; }
+    form { margin-bottom: 20px; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+    input, button { padding: 8px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+    .card { border: 1px solid #ddd; border-radius: 8px; padding: 8px; background: #fff8f2; }
+    img { width: 100%; height: 150px; object-fit: cover; border-radius: 6px; }
+    h1 { color: orange; }
+  </style>
+</head>
+<body>
+  <h1>🎃 Cyberween Costume Gallery 👻</h1>
+
+  <form action="/upload" method="post" enctype="multipart/form-data">
+    <input type="text" name="name" placeholder="Your name" required>
+    <input type="text" name="costume" placeholder="Costume name" required>
+    <input type="file" name="photo" accept="image/*" required>
+    <button type="submit">Upload</button>
+  </form>
+
+  <div id="gallery" class="grid"></div>
+
+  <script>
+    async function loadPhotos() {
+      const res = await fetch("/photos");
+      const data = await res.json();
+      const gallery = document.getElementById("gallery");
+      gallery.innerHTML = "";
+      if (!data.length) {
+        gallery.innerHTML = "<p>No costumes!</p>";
+        return;
+      }
+      data.forEach(p => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <img src="/uploads/${p.filename}" alt="${p.costume}">
+          <h3>${p.name}</h3>
+          <p>${p.costume}</p>
+        `;
+        gallery.appendChild(card);
+      });
+    }
+    loadPhotos();
+  </script>
+</body>
+</html>
